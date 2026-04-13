@@ -1,0 +1,34 @@
+import os
+from datetime import datetime, timedelta, timezone
+from typing import Any
+from jose import jwt
+from passlib.context import CryptContext
+from api.core.config import settings as st
+
+pswd_context = CryptContext(schemes=["argon2"], deprecated="auto")
+
+
+def hash_pswd(password: str) -> str:
+    return pswd_context.hash(password)
+
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    return pswd_context.verify(plain_password, hashed_password)
+
+
+def create_token(subject: str | Any, expires_delta: timedelta, token_type: str):
+    expire = datetime.now(timezone.utc) + expires_delta
+    to_encode = {"exp": expire, "sub": str(subject), "type": token_type}
+    jwt.encode(to_encode, st.jwt_secret_key, algorithm=st.algorithm)
+
+
+def create_access_token(subject: str | Any) -> str:
+    return create_token(
+        subject, timedelta(minutes=st.access_token_expire_minutes), "access"
+    )
+
+
+def create_refresh_token(subject: str | Any) -> str:
+    return create_token(
+        subject, timedelta(minutes=st.refresh_token_expire_days), "refresh"
+    )

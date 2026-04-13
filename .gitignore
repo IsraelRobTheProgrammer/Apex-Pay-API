@@ -1,0 +1,28 @@
+# Environment and virtual environment files
+.env
+venv/
+.venv/
+env/
+
+# Local Visual Studio Code settings
+.vscode/
+.pytest_cache
+
+# Python cache files
+__pycache__/
+lagbuy_venv
+# Elastic Beanstalk configuration
+.elasticbeanstalk/*
+!.elasticbeanstalk/*.cfg.yml
+!.elasticbeanstalk/*.global.yml
+
+# SQLite database files
+*.sqlite3
+test.db
+# media
+media
+
+# log files
+*.log
+commit.md
+docs/
