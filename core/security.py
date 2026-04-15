@@ -1,25 +1,30 @@
-import os
 from datetime import datetime, timedelta, timezone
 from typing import Any
 from jose import jwt
 from passlib.context import CryptContext
 from api.core.config import settings as st
+import secrets
+
 
 pswd_context = CryptContext(schemes=["argon2"], deprecated="auto")
+
+
+def generate_verification_token() -> str:
+    return secrets.token_urlsafe(32)
 
 
 def hash_pswd(password: str) -> str:
     return pswd_context.hash(password)
 
 
-def verify_password(plain_password: str, hashed_password: str) -> bool:
+def verify_pswd(plain_password: str, hashed_password: str) -> bool:
     return pswd_context.verify(plain_password, hashed_password)
 
 
 def create_token(subject: str | Any, expires_delta: timedelta, token_type: str):
     expire = datetime.now(timezone.utc) + expires_delta
     to_encode = {"exp": expire, "sub": str(subject), "type": token_type}
-    jwt.encode(to_encode, st.jwt_secret_key, algorithm=st.algorithm)
+    return jwt.encode(to_encode, st.jwt_secret_key, algorithm=st.algorithm)
 
 
 def create_access_token(subject: str | Any) -> str:

@@ -23,8 +23,8 @@ class Transactions(SQLModel, table=True):
         Index("ix_transaction_receiver_created", "receiver_wallet_id", "created_at"),
         CheckConstraint("amount > 0", name="positive_amount_check"),
         CheckConstraint(
-            "(transaction_type = 'transfer' AND sender_wallet_id IS NOT NULL AND receiver_wallet_id IS NOT NULL) OR "
-            "(transaction_type IN ('deposit', 'withdrawal'))",
+            "(transaction_type = 'TRANSFER' AND sender_wallet_id IS NOT NULL AND receiver_wallet_id IS NOT NULL) OR "
+            "(transaction_type IN ('DEPOSIT', 'WITHDRAWAL'))",
             name="transfer_identity_check",
         ),
     )

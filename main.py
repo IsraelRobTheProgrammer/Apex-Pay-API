@@ -1,47 +1,48 @@
 from contextlib import asynccontextmanager
+import logging
 from fastapi import FastAPI
-from api.core.db import create_db_and_tables
+import redis
+# import redis
 
-# from .dependencies import get_query_token, get_token_header
-# from .internal import admin
+
+from api.core.db import create_db_and_tables, redis_pool
+
 from api.modules.user.routes import router as user_routes
 from api.modules.auth.routes import router as auth_routes
+from api.modules.wallet.routes import router as wallet_routes
+
+
+logger = logging.getLogger(__name__)
+
 
 @asynccontextmanager
-async def lifespan(app):
+async def lifespan(app: FastAPI):
     print("Initializing services...")
+    app.state.redis_available = None
+
+    try:
+        r = redis.Redis(connection_pool=redis_pool)
+        r.ping()
+        logger.info("Redis connected")
+        app.state.redis_available = True
+    except Exception as e:
+        logger.warning("Redis unavailable at startup %s - continuing without cache", e)
 
     create_db_and_tables()
+    # app.state.redis = redis.Redis(connection_pool=redis_pool)
+
     yield
-    print("Closing DB Connection")
-    # app.state.db.close()
 
-app = FastAPI(lifespan=lifespan)
-
-# @asynccontextmanager
-# async def lifespan(app: FastAPI):
-#     try:
-#         app.state.db = create_db_and_tables()
-#         yield
-#         app.state.db.close()
-#     except Exception as e:
-#         print(e)
-#         pass
-#     finally:
-#         app.state.db.close()
+    # Shutdown
+    if app.state.redis_available:
+        redis_pool.disconnect()
+    logger.info("Shutdown complete")
 
 
 app = FastAPI(lifespan=lifespan)
 app.include_router(user_routes)
 app.include_router(auth_routes)
-
-# app.include_router(
-#     admin.router,
-#     prefix="/admin",
-#     tags=["admin"],
-#     dependencies=[Depends(get_token_header)],
-#     responses={418: {"description": "I'm a teapot"}},
-# )
+app.include_router(wallet_routes)
 
 
 @app.get("/")
