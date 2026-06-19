@@ -17,8 +17,16 @@ def hash_pswd(password: str) -> str:
     return pswd_context.hash(password)
 
 
+def hash_refresh_token(refresh_token: str) -> str:
+    return pswd_context.hash(refresh_token)
+
+
 def verify_pswd(plain_password: str, hashed_password: str) -> bool:
     return pswd_context.verify(plain_password, hashed_password)
+
+
+def verify_refresh_token(plain_token: str, hashed_token: str) -> bool:
+    return pswd_context.verify(plain_token, hashed_token)
 
 
 def create_token(subject: str | Any, expires_delta: timedelta, token_type: str):
@@ -35,5 +43,5 @@ def create_access_token(subject: str | Any) -> str:
 
 def create_refresh_token(subject: str | Any) -> str:
     return create_token(
-        subject, timedelta(minutes=st.refresh_token_expire_days), "refresh"
+        subject, timedelta(days=st.refresh_token_expire_days), "refresh"
     )

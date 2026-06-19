@@ -12,6 +12,17 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int
     refresh_token_expire_days: int
     algorithm: str
+    email_host: str
+    email_host_user: str
+    default_from_email: str
+    email_host_password: str
+    email_host_port: int
+    flutterwave_base_url: str
+    flutterwave_payout_bank_code: str
+    flutterwave_secret_key: str
+    flutterwave_default_country: str
+    flutterwave_default_currency: str
+    
 
     model_config = SettingsConfigDict(env_file=".env")
 

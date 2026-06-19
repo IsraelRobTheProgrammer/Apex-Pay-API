@@ -1,10 +1,8 @@
 import structlog
-import logging
-import sys
 
 
 def setup_logging():
-    structlog.configure(
+    structlog.configure_once(
         processors=[
             structlog.contextvars.merge_contextvars,
             structlog.processors.add_log_level,
@@ -16,6 +14,3 @@ def setup_logging():
         logger_factory=structlog.PrintLoggerFactory(),
         cache_logger_on_first_use=True,
     )
-
-
-logger = structlog.get_logger()

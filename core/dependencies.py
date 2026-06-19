@@ -7,7 +7,7 @@ from jose import JWTError, jwt
 from redis import Redis
 from sqlmodel import Session
 
-from api.core.config import Settings as st
+from api.core.config import settings as st
 from api.core.db import get_session, redis_pool
 from api.modules.user.models import User
 
@@ -21,7 +21,7 @@ async def get_current_user(session: "SessionDep", token: str = Depends(oauth2_sc
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
-        headers={"WWW-Authenticate", "Bearer"},
+        headers={"WWW-Authenticate": "Bearer"},
     )
 
     try:
